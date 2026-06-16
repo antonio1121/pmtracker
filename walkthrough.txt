@@ -1,0 +1,91 @@
+Development Walkthrough & Setup Guide
+We have built a premium, self-hosted project tracking application featuring secure local email/password authentication and passwordless biometric Passkey login (WebAuthn).
+
+🛠️ Changes & Files Created
+Here are the files created in your workspace:
+
+1. Configuration & Containerization
+package.json
+: Lists Node.js dependencies, including Express, Passport (local), SimpleWebAuthn, and SQLite.
+.env.example
+: Environment template configuration for sessions, ports, and URL domains.
+Dockerfile
+: Builds the production-ready Node.js container on top of a secure alpine linux image.
+docker-compose.yml
+: Configures container ports (3000:3000), mounts a persistent storage volume for the SQLite database, and injects .env parameters.
+2. Backend Server & Database Schema
+server.js
+:
+Automatically initializes database.sqlite schema and inserts default projects, task items, and team members if empty.
+Exposes endpoints for secure login, registration, and SimpleWebAuthn options exchange and verification.
+Serves static front-end assets (including a local endpoint supplying the SimpleWebAuthn browser client library).
+3. Frontend Application (public/)
+public/index.html
+: Defines two main containers: a login form card (supporting email/password and biometric passkeys) and the dashboard interface (containing sidebar navigation, project metrics dashboard, Kanban board, filtering table directory, settings panel, and subtask checkbox modals).
+public/css/styles.css
+: Premium design system using custom CSS, HSL variables, glassmorphic blurred panels, progress bar transitions, responsive grids, and clean sidebar states.
+public/js/auth.js
+: Communicates signup/signin actions to backend and orchestrates FaceID/TouchID prompts in the browser via WebAuthn API wrappers.
+public/js/app.js
+: Handles SPA view toggles, renders projects on the Kanban board columns, filters and searches list directory, updates project subtasks, and dynamically draws the project stage distribution chart using vector SVGs.
+🧪 Verification & Local Testing Results
+Dependency Integrity: Verified that packages install cleanly without errors.
+Server Startup & Schema Check: Started the server using node server.js. The database table configurations were successfully created and pre-loaded with sample developer data:
+text
+
+WebAuthn Configured: RP_ID="localhost", expectedOrigin="http://localhost:3000"
+Company Project Tracker running at: http://localhost:3000
+Seeding database with default projects and team members...
+Database successfully seeded!
+Database File: Verified that database.sqlite is successfully created in the project root.
+🚀 How to Deploy on your Ubuntu Server
+Follow these steps to deploy this application on your Ubuntu server using Docker:
+
+Step 1: Copy Files to the Server
+Transfer the project directory (excluding node_modules and database.sqlite) to your Ubuntu server using Git, SFTP, or SCP.
+
+Step 2: Configure Environment Variables
+On your server, rename .env.example to .env and configure it:
+
+bash
+
+cp .env.example .env
+nano .env
+SESSION_SECRET: Set this to a long random string.
+APP_URL: Change this to the domain name you will use to access the app (e.g., https://pm.yourdomain.com).
+RP_NAME: Set to your company name.
+RP_ID: Set to the domain name of your app without https:// (e.g., pm.yourdomain.com).
+Step 3: Run the Docker Container
+Run the following command in the project directory to build and start the app in the background:
+
+bash
+
+docker compose up -d --build
+This builds the image, starts the container, and maps SQLite data to ./data/database.sqlite on your host machine for automatic persistent storage.
+
+Step 4: Configure HTTPS (Required for Passkeys to function)
+Since Passkeys require SSL/HTTPS to work securely over the internet, we recommend using Caddy as a reverse proxy. It will automatically handle free SSL certificates (Let's Encrypt).
+
+Install Caddy on your Ubuntu server:
+bash
+
+sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
+sudo apt update
+sudo apt install caddy
+Configure your Caddyfile:
+bash
+
+sudo nano /etc/caddy/Caddyfile
+Replace the file content with your domain (e.g. using a free DuckDNS subdomain or a domain you own):
+caddy
+
+pm.yourdomain.com {
+    reverse_proxy localhost:3000
+}
+Restart Caddy to apply changes:
+bash
+
+sudo systemctl restart caddy
+Now, when you visit https://pm.yourdomain.com, the app will load securely under HTTPS! You can sign in using antonio@company.com and password123, then head to Security & Access to register a Passkey for your device.

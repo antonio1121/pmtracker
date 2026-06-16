@@ -1,0 +1,67 @@
+# =============================================================
+# CURRENT MODE: Local / VPN access only
+# The app runs on HTTP port 3000. Connect to the server's LAN
+# via VPN and open http://SERVER_LAN_IP:3000 in your browser.
+#
+# HOW TO SWITCH TO PUBLIC HTTPS (when port forwarding is available):
+#   Pre-requisites:
+#     - Router forwards ports 80 and 443 to this Ubuntu server
+#     - DuckDNS subdomain coreitpm.duckdns.org points to your router's public IP
+#     - sudo ufw allow 80 && sudo ufw allow 443 on the server
+#
+#   Step 1 — Update .env:
+#     APP_URL=https://coreitpm.duckdns.org
+#     RP_ID=coreitpm.duckdns.org
+#
+#   Step 2 — Edit the app service below:
+#     Remove the "ports" block entirely (Caddy will route traffic internally).
+#     Add this under the app service:
+#       networks:
+#         - web
+#
+#   Step 3 — Add the Caddy service (Caddyfile is already at ./Caddyfile):
+#     caddy:
+#       image: caddy:2-alpine
+#       container_name: caddy
+#       restart: always
+#       ports:
+#         - "80:80"
+#         - "443:443"
+#       volumes:
+#         - ./Caddyfile:/etc/caddy/Caddyfile:ro
+#         - caddy_data:/data
+#         - caddy_config:/config
+#       networks:
+#         - web
+#
+#   Step 4 — Add at the bottom of this file:
+#     networks:
+#       web:
+#     volumes:
+#       caddy_data:
+#       caddy_config:
+#
+#   Step 5 — Rebuild:
+#     docker compose down && docker compose up -d --build
+#     Caddy will auto-provision a Let's Encrypt TLS cert on first boot (~10s).
+#     After that, passkeys (WebAuthn) will work — register one via Security & Access in the app.
+# =============================================================
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: company-project-tracker
+    restart: always
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - DATABASE_PATH=/app/data/database.sqlite

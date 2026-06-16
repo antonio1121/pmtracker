@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoreIT AI Project Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. LOGIN / SIGNUP SCREEN                   -->
+  <!-- ========================================== -->
+  <div id="login-screen" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="logo-container">
+          <img src="/logo.png" class="logo-icon" alt="CoreIT AI">
+        </div>
+        <h1>CoreIT AI Project Tracker</h1>
+        <p>Enterprise Internal Project Suite</p>
+      </div>
+
+      <!-- Error / Success Banner -->
+      <div id="auth-alert" class="alert-banner hidden"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required placeholder="you@company.com" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In with Password</button>
+      </form>
+
+      <div class="auth-divider">
+        <span>Or Continue With</span>
+      </div>
+
+      <!-- Passwordless Auth -->
+      <div class="oauth-buttons">
+        <button id="passkey-login-btn" class="btn btn-oauth btn-block" onclick="triggerPasskeyLogin()">
+          <svg class="oauth-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M12 2a5 5 0 0 0-5 5v4h10V7a5 5 0 0 0-5-5z" />
+            <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
+          </svg>
+          Sign In with Passkey / FaceID
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN APPLICATION SCREEN (AFTER LOGIN)    -->
+  <!-- ========================================== -->
+  <div id="app-screen" class="app-container hidden">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/logo.png" class="logo-icon-sm" alt="CoreIT AI">
+        <span>CoreIT AI Project Tracker</span>
+      </div>
+
+      <!-- Navigation Menus -->
+      <nav class="sidebar-nav">
+        <button id="nav-dashboard" class="nav-item active" onclick="switchView('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon">
+            <rect x="3" y="3" width="7" height="9" />
+            <rect x="14" y="3" width="7" height="5" />
+            <rect x="14" y="12" width="7" height="9" />
+            <rect x="3" y="16" width="7" height="5" />
+          </svg>
+          Dashboard
+        </button>
+        <button id="nav-board" class="nav-item" onclick="switchView('board')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon">
+            <path d="M3 3h18v18H3zM9 3v18M15 3v18"/>
+          </svg>
+          Kanban Board
+        </button>
+        <button id="nav-list" class="nav-item" onclick="switchView('list')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+          Projects Directory
+        </button>
+        <button id="nav-settings" class="nav-item" onclick="switchView('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Security & Access
+        </button>
+      </nav>
+
+      <!-- User Panel -->
+      <div class="sidebar-user">
+        <img id="user-avatar" class="user-avatar" src="" alt="Avatar">
+        <div class="user-details">
+          <span id="user-name" class="user-display-name">Username</span>
+          <span id="user-email" class="user-email">email@company.com</span>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()" title="Sign Out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="logout-icon">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Working Panel -->
+    <main class="main-content">
+      
+      <!-- Top header bar -->
+      <header class="content-header">
+        <h1 id="view-title">Dashboard</h1>
+        <div class="header-actions">
+          <button class="btn btn-primary" onclick="openNewProjectModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-icon">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            New Project
+          </button>
+        </div>
+      </header>
+
+      <!-- View Containers -->
+      <div class="content-body">
+
+        <!-- A. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="app-view">
+          
+          <!-- Stat Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-header">
+                <h3>Total Projects</h3>
+                <div class="stat-icon-wrapper blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+                </div>
+              </div>
+              <p id="stat-total" class="stat-value">0</p>
+            </div>
+            
+            <div class="stat-card">
+              <div class="stat-header">
+                <h3>In Progress</h3>
+                <div class="stat-icon-wrapper orange">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+              </div>
+              <p id="stat-in-progress" class="stat-value">0</p>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <h3>Completed</h3>
+                <div class="stat-icon-wrapper green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3"/></svg>
+                </div>
+              </div>
+              <p id="stat-completed" class="stat-value">0</p>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <h3>Task Progress</h3>
+                <div class="stat-icon-wrapper purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+              </div>
+              <p id="stat-tasks" class="stat-value">0%</p>
+            </div>
+          </div>
+
+          <!-- Charts and Activity Layout -->
+          <div class="dashboard-charts-row">
+            
+            <!-- Dynamic SVG Donut Chart -->
+            <div class="chart-panel card">
+              <h2>Project Stage Distribution</h2>
+              <div class="chart-container">
+                <svg viewBox="0 0 200 200" class="donut-chart" id="svg-donut">
+                  <circle cx="100" cy="100" r="70" class="donut-base" />
+                  <!-- Dynamic circles will be added by app.js -->
+                </svg>
+                <div class="donut-center-label">
+                  <span id="donut-total">0</span>
+                  <span class="subtext">Projects</span>
+                </div>
+              </div>
+              <div class="chart-legend" id="donut-legend">
+                <!-- Legend list created dynamically -->
+              </div>
+            </div>
+
+            <!-- Department Projects List -->
+            <div class="activity-panel card">
+              <h2>Recent Project Activity</h2>
+              <div class="activity-feed" id="activity-feed">
+                <!-- Dynamic activity feeds will be placed here -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- B. KANBAN BOARD VIEW -->
+        <section id="view-board" class="app-view hidden">
+          <div class="kanban-board">
+            
+            <!-- Backlog Column -->
+            <div class="kanban-column" id="col-backlog" data-status="backlog">
+              <div class="column-header">
+                <div class="dot backlog"></div>
+                <h2>Backlog</h2>
+                <span class="count">0</span>
+              </div>
+              <div class="card-list" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'backlog')"></div>
+            </div>
+
+            <!-- Planning Column -->
+            <div class="kanban-column" id="col-planning" data-status="planning">
+              <div class="column-header">
+                <div class="dot planning"></div>
+                <h2>Planning</h2>
+                <span class="count">0</span>
+              </div>
+              <div class="card-list" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'planning')"></div>
+            </div>
+
+            <!-- In Progress Column -->
+            <div class="kanban-column" id="col-in_progress" data-status="in_progress">
+              <div class="column-header">
+                <div class="dot in_progress"></div>
+                <h2>In Progress</h2>
+                <span class="count">0</span>
+              </div>
+              <div class="card-list" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'in_progress')"></div>
+            </div>
+
+            <!-- Review Column -->
+            <div class="kanban-column" id="col-review" data-status="review">
+              <div class="column-header">
+                <div class="dot review"></div>
+                <h2>Review</h2>
+                <span class="count">0</span>
+              </div>
+              <div class="card-list" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'review')"></div>
+            </div>
+
+            <!-- Completed Column -->
+            <div class="kanban-column" id="col-completed" data-status="completed">
+              <div class="column-header">
+                <div class="dot completed"></div>
+                <h2>Completed</h2>
+                <span class="count">0</span>
+              </div>
+              <div class="card-list" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'completed')"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- C. PROJECTS DIRECTORY VIEW -->
+        <section id="view-list" class="app-view hidden">
+          <div class="table-controls card">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="project-search" placeholder="Search projects by title, description..." oninput="filterProjects()">
+            </div>
+            
+            <div class="filter-group">
+              <div class="filter-item">
+                <label for="filter-department">Dept:</label>
+                <select id="filter-department" onchange="filterProjects()">
+                  <option value="all">All Departments</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Product">Product</option>
+                  <option value="Design">Design</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+              
+              <div class="filter-item">
+                <label for="filter-priority">Priority:</label>
+                <select id="filter-priority" onchange="filterProjects()">
+                  <option value="all">All Priorities</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Projects Table Card -->
+          <div class="table-card card">
+            <div class="table-responsive">
+              <table class="projects-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Subtasks</th>
+                    <th>Owner</th>
+                    <th>Due Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-table-body">
+                  <!-- Row list updated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- D. SETTINGS & ACCESS VIEW -->
+        <section id="view-settings" class="app-view hidden">
+          <div class="settings-grid">
+            
+            <!-- User Settings -->
+            <div class="card settings-card">
+              <h2>User Details</h2>
+              <div class="settings-user-info">
+                <img id="settings-avatar" src="" alt="Avatar" class="avatar-large">
+                <div>
+                  <h3 id="settings-display-name">Display Name</h3>
+                  <p id="settings-email">email@company.com</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Passkey Management -->
+            <div class="card settings-card">
+              <h2>Passkey Authentication</h2>
+              <p class="settings-description">
+                Use biometric logins (FaceID, TouchID, Windows Hello, or hardware keys) to access your corporate account instantly and securely without typing a password.
+              </p>
+              
+              <div id="passkey-alert" class="alert-banner hidden"></div>
+              
+              <div class="passkey-action-row">
+                <button class="btn btn-primary" onclick="registerNewPasskey()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                    <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/>
+                    <path d="M12 8v8M8 12h8"/>
+                  </svg>
+                  Register New Passkey
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. PROJECT DETAIL & TASK EDIT MODAL        -->
+  <!-- ========================================== -->
+  <div id="project-modal" class="modal-overlay hidden" onclick="handleModalOverlayClick(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-project-title">New Project</h2>
+        <button class="modal-close-btn" onclick="closeProjectModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="close-icon">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form id="project-form" onsubmit="saveProject(event)">
+          <input type="hidden" id="modal-project-id" value="">
+          
+          <div class="modal-form-grid">
+            <div class="form-group span-2">
+              <label for="proj-title">Project Title *</label>
+              <input type="text" id="proj-title" required placeholder="Enter project name">
+            </div>
+            
+            <div class="form-group span-2">
+              <label for="proj-desc">Description</label>
+              <textarea id="proj-desc" rows="3" placeholder="Describe the scope, objectives, and details..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="proj-status">Status</label>
+              <select id="proj-status">
+                <option value="backlog">Backlog</option>
+                <option value="planning">Planning</option>
+                <option value="in_progress">In Progress</option>
+                <option value="review">Review</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="proj-priority">Priority</label>
+              <select id="proj-priority">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="proj-owner">Owner *</label>
+              <select id="proj-owner" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="proj-dept">Department</label>
+              <select id="proj-dept">
+                <option value="Engineering">Engineering</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Product">Product</option>
+                <option value="Design">Design</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="proj-due">Due Date</label>
+              <input type="date" id="proj-due">
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeProjectModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+
+        <!-- Tasks and Subtasks Section (Shown only when editing a project, i.e., project ID is present) -->
+        <div id="subtasks-section" class="subtasks-container card hidden">
+          <h3>Subtask Checklist</h3>
+          
+          <!-- Subtasks Progress Bar -->
+          <div class="task-progress-wrapper">
+            <div class="progress-bar-bg">
+              <div id="modal-task-progress" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+            <span id="modal-task-percent">0% Completed</span>
+          </div>
+
+          <div class="add-subtask-row">
+            <input type="text" id="new-task-title" placeholder="New subtask title...">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addNewSubtask()">Add</button>
+          </div>
+
+          <ul id="subtasks-list" class="subtasks-list">
+            <!-- Dynamic task items injected here -->
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load SimpleWebAuthn browser bundle served directly from Node modules -->
+  <script src="/js/simplewebauthn-browser.js"></script>
+  
+  <!-- App and Auth modules -->
+  <script src="/js/auth.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

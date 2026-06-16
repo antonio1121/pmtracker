@@ -1,0 +1,7 @@
+# Caddyfile — ready for when port forwarding is available.
+# Caddy auto-provisions a Let's Encrypt TLS cert for the domain on first boot.
+# See docker-compose.yml for the full step-by-step switching guide.
+# "app" resolves to the app container via Docker's internal network.
+coreitpm.duckdns.org {
+    reverse_proxy app:3000
+}

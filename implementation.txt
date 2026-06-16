@@ -1,0 +1,115 @@
+Internal Project Tracker Web Application
+We will build a high-fidelity, premium project tracking web application dockerized for deployment on your Ubuntu server.
+
+To enable team collaboration and security, the application will feature authentication:
+
+Local Login: Email + Password (securely hashed via bcryptjs).
+Google Sign-In: OAuth 2.0 integration.
+Passkeys (WebAuthn): Biometric / hardware key authentication for passwordless login.
+All data, user profiles, and WebAuthn credentials will be stored in an SQLite database file (database.sqlite). We will support both running containerized (via Docker) and running directly on the host (via Node.js & PM2).
+
+User Review Required
+IMPORTANT
+
+Hosting on GitHub: GitHub Pages only hosts static HTML/CSS/JS files and cannot run database/backend servers. We will host the entire application on your Ubuntu server using Docker or PM2.
+Domain Name: For a free domain, you can use services like DuckDNS or [No-IP] which give you a subdomain pointing to your Ubuntu server's IP address.
+HTTPS/SSL is Mandatory: WebAuthn (Passkeys) and Google OAuth require secure contexts (HTTPS) to work outside of localhost. We highly recommend setting up a reverse proxy like Caddy on your Ubuntu server, which automatically obtains and renews free SSL certificates (via Let's Encrypt) for your domain.
+Google OAuth Client ID & Secret: You will need to create a project in the Google Cloud Console, enable OAuth, and provide the Client ID and Client Secret in a .env file. We will guide you through this process.
+Proposed Architecture & Directory Structure
+text
+
+/
+├── Dockerfile                   # Builds the Node.js application image
+├── docker-compose.yml           # Runs the application and mounts the SQLite DB volume
+├── package.json                 # Node.js dependencies
+├── server.js                    # Express server (Authentication routes, API routes, DB config)
+├── .env.example                 # Template for environment variables (Google Client credentials, Session Secret)
+└── public/                      # Static front-end assets
+    ├── index.html               # App Shell (Login View + Dashboard View)
+    ├── css/
+    │   └── styles.css           # Premium Styling, theme colors, and layout variables
+    └── js/
+        ├── app.js               # Main Dashboard/Kanban layout rendering and API sync
+        ├── auth.js              # Auth controller (Email login, Google redirect, Passkey registration/login)
+        └── simplewebauthn-browser.js # Library helper for client-side Passkey operations
+Proposed Changes
+Backend Setup (Server & Database)
+[NEW]
+server.js
+Database Schema (database.sqlite):
+users: id, email, password_hash, display_name, avatar_url.
+passkeys: id (credentialId), user_id, public_key, counter, transports.
+projects: id, title, description, status, priority, owner_id, department, due_date, created_at.
+tasks: id, project_id, title, is_completed.
+Authentication Routes:
+/auth/login - Verify email and bcrypt password, establish session.
+/auth/register - Create new user account.
+/auth/google & /auth/google/callback - Passport Google Strategy handlers.
+/auth/passkey/register-options & /auth/passkey/register-verify - WebAuthn registration.
+/auth/passkey/login-options & /auth/passkey/login-verify - WebAuthn authentication.
+/auth/logout - Clear user session.
+REST APIs: All project APIs will be protected behind a middleware check to ensure the user is logged in.
+[NEW]
+package.json
+Dependencies: express, express-session, passport, passport-google-oauth20, bcryptjs, @simplewebauthn/server, sqlite3, dotenv.
+Deployment & Containerization Options
+[NEW]
+Dockerfile
+Multi-stage build or standard Node-Alpine configuration.
+Installs production dependencies and exposes port 3000.
+[NEW]
+docker-compose.yml
+Sets up the server container.
+Mounts a folder /data inside the container to the host machine for persistent storage of database.sqlite.
+Includes environment variable configuration using a .env file.
+[NEW]
+.env.example
+Frontend Setup (public/)
+[NEW]
+index.html
+Dual Screen Setup:
+Login screen: Sleek, glassmorphic login card with Email/Password fields, a "Sign in with Google" button, and a "Sign in with Passkey" button. Include tabs for Login vs. Sign Up.
+Dashboard screen: Displays once authenticated. Shows metrics, Kanban board, list view, project editor, and user settings (where they can manage/add a new Passkey).
+[NEW]
+auth.js
+Handle submission of forms for signup/signin.
+Integrate @simplewebauthn/browser logic to orchestrate Passkey prompts on the user's phone or computer (FaceID, TouchID, Windows Hello, or hardware key).
+[NEW]
+app.js
+Dashboard rendering logic, fetching project lists, managing state, checking session status on page load.
+Verification & Launch Plan
+Verification Plan
+Local Test: Verify that the Node application runs locally, creates the SQLite file, and starts up port 3000.
+Docker Test: Build and run the docker image using docker-compose up -d --build. Verify that it runs and stores database changes in a persistent directory.
+Authentication Verification:
+Register a user using email & password, and verify they can log in.
+Register a Passkey for that user, log out, and log back in using the Passkey.
+(For Google Login): Test once Google Console credentials are set up.
+Deployment Options on Ubuntu Server
+We will support both deployment strategies:
+
+Option A: Running via Docker (No Node.js install needed on host)
+Move the files to your Ubuntu server.
+Create your .env file from .env.example.
+Start the container:
+bash
+
+docker compose up -d --build
+Option B: Running directly with PM2 (Simple database file access)
+Install Node.js & NPM on your Ubuntu server.
+Clone/copy the project directory.
+Install dependencies: npm install --omit=dev.
+Install PM2 globally: sudo npm install -g pm2.
+Start the application:
+bash
+
+pm2 start server.js --name "project-tracker"
+Set PM2 to start on boot: pm2 startup and pm2 save.
+Accessing over HTTPS (Mandatory for Passkeys/Google Login)
+Whichever option you choose, configure a reverse proxy like Caddy on your server to handle free HTTPS:
+
+caddy
+
+your-domain.duckdns.org {
+    reverse_proxy localhost:3000
+}

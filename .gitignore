@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit
+.env
+
+# Database (persisted via Docker volume on the server)
+database.sqlite
+data/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+
+# Claude Code local settings
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
